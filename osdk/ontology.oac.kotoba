@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-jpn-mod
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.jpnmoddefensetransfercompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-jpn-mod")
+  (:iri-base "https://itonami.cloud/ns/jpn-mod-defense-transfer-compliance#")
+
+  (class :jpn-mod-defense-transfer-compliance/DefenseTransferCase
+    (:extends [:kotoba/Resource])
+    (:implements [:jpn-mod-defense-transfer-compliance/DomainGovernedArtifact])
+    (:primary-key :jpn-mod-defense-transfer-compliance/entityId)
+    (:required [:jpn-mod-defense-transfer-compliance/entityId :jpn-mod-defense-transfer-compliance/caseId :jpn-mod-defense-transfer-compliance/equipmentCategory :jpn-mod-defense-transfer-compliance/transferDestination :jpn-mod-defense-transfer-compliance/contractValueYen :jpn-mod-defense-transfer-compliance/submissionTimestamp :jpn-mod-defense-transfer-compliance/isPubliclyDisclosed])
+    (:invariant "The governor must evaluate every defense-transfer case against all three principles before issuing a determination; no case may bypass the a")
+    (:meaning "governor"))
+
+  (class :jpn-mod-defense-transfer-compliance/SecurityClearanceApplication
+    (:extends [:kotoba/Resource])
+    (:implements [:jpn-mod-defense-transfer-compliance/DomainGovernedArtifact])
+    (:primary-key :jpn-mod-defense-transfer-compliance/entityId)
+    (:required [:jpn-mod-defense-transfer-compliance/entityId :jpn-mod-defense-transfer-compliance/applicationId :jpn-mod-defense-transfer-compliance/clearanceLevel :jpn-mod-defense-transfer-compliance/applicantRole :jpn-mod-defense-transfer-compliance/reviewDeadline :jpn-mod-defense-transfer-compliance/isProvisionallyCleared])
+    (:invariant "No personnel may access specially designated secrets without a valid security clearance at the required level; provisional clearance expires")
+    (:meaning "gate"))
+
+  (class :jpn-mod-defense-transfer-compliance/ThreePrinciplesAssessment
+    (:extends [:kotoba/Resource])
+    (:implements [:jpn-mod-defense-transfer-compliance/DomainGovernedArtifact])
+    (:primary-key :jpn-mod-defense-transfer-compliance/entityId)
+    (:required [:jpn-mod-defense-transfer-compliance/entityId :jpn-mod-defense-transfer-compliance/assessmentId :jpn-mod-defense-transfer-compliance/principleOneResult :jpn-mod-defense-transfer-compliance/principleTwoResult :jpn-mod-defense-transfer-compliance/principleThreeResult :jpn-mod-defense-transfer-compliance/overallDetermination :jpn-mod-defense-transfer-compliance/assessmentTimestamp])
+    (:invariant "Every state transition in the compliance workflow must produce exactly one immutable audit ledger entry; entries are append-only and tamper-")
+    (:meaning "ledger"))
+
+  (class :jpn-mod-defense-transfer-compliance/CompliancePhase
+    (:extends [:kotoba/Resource])
+    (:implements [:jpn-mod-defense-transfer-compliance/DomainGovernedArtifact])
+    (:primary-key :jpn-mod-defense-transfer-compliance/entityId)
+    (:required [:jpn-mod-defense-transfer-compliance/entityId :jpn-mod-defense-transfer-compliance/phaseId :jpn-mod-defense-transfer-compliance/phaseName :jpn-mod-defense-transfer-compliance/phaseOrder :jpn-mod-defense-transfer-compliance/isTerminal :jpn-mod-defense-transfer-compliance/enteredAt])
+    (:invariant "Compliance phases must be traversed in strict sequential order; no phase may be skipped or revisited without explicit governor authorization")
+    (:meaning "workflow"))
+
+  (class :jpn-mod-defense-transfer-compliance/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:jpn-mod-defense-transfer-compliance/DomainGovernedArtifact])
+    (:primary-key :jpn-mod-defense-transfer-compliance/entityId)
+    (:required [:jpn-mod-defense-transfer-compliance/entityId :jpn-mod-defense-transfer-compliance/entryId :jpn-mod-defense-transfer-compliance/actorId :jpn-mod-defense-transfer-compliance/actionType :jpn-mod-defense-transfer-compliance/recordedAt :jpn-mod-defense-transfer-compliance/isTamperEvident])
+    (:invariant "The defense-transfer registry must reflect the current state of all active cases; stale entries older than 24 hours trigger an automatic syn")
+    (:meaning "registry"))
+
+  (class :jpn-mod-defense-transfer-compliance/DefenseTransferRegistry
+    (:extends [:kotoba/Resource])
+    (:implements [:jpn-mod-defense-transfer-compliance/DomainGovernedArtifact])
+    (:primary-key :jpn-mod-defense-transfer-compliance/entityId)
+    (:required [:jpn-mod-defense-transfer-compliance/entityId :jpn-mod-defense-transfer-compliance/registryId :jpn-mod-defense-transfer-compliance/totalActiveCases :jpn-mod-defense-transfer-compliance/lastSyncedAt :jpn-mod-defense-transfer-compliance/isReadOnly])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A registry of all active defense-transfer cases and their current compliance status."))
+
+  (relation :jpn-mod-defense-transfer-compliance/caseHasAssessment
+    (:from :jpn-mod-defense-transfer-compliance/DefenseTransferCase)
+    (:to :jpn-mod-defense-transfer-compliance/ThreePrinciplesAssessment)
+    (:foreign-key :jpn-mod-defense-transfer-compliance/entityId))
+
+  (relation :jpn-mod-defense-transfer-compliance/caseHasPhase
+    (:from :jpn-mod-defense-transfer-compliance/DefenseTransferCase)
+    (:to :jpn-mod-defense-transfer-compliance/CompliancePhase)
+    (:foreign-key :jpn-mod-defense-transfer-compliance/entityId))
+
+  (relation :jpn-mod-defense-transfer-compliance/phaseHasLedgerEntry
+    (:from :jpn-mod-defense-transfer-compliance/CompliancePhase)
+    (:to :jpn-mod-defense-transfer-compliance/AuditLedgerEntry)
+    (:foreign-key :jpn-mod-defense-transfer-compliance/entityId))
+
+  (relation :jpn-mod-defense-transfer-compliance/registryContainsCase
+    (:from :jpn-mod-defense-transfer-compliance/DefenseTransferRegistry)
+    (:to :jpn-mod-defense-transfer-compliance/DefenseTransferCase)
+    (:foreign-key :jpn-mod-defense-transfer-compliance/entityId))
+
+  (relation :jpn-mod-defense-transfer-compliance/clearanceApplicationTriggersCase
+    (:from :jpn-mod-defense-transfer-compliance/SecurityClearanceApplication)
+    (:to :jpn-mod-defense-transfer-compliance/DefenseTransferCase)
+    (:foreign-key :jpn-mod-defense-transfer-compliance/entityId))
+
+  (action :jpn-mod-defense-transfer-compliance/submit-defense-transfer-case
+    (:target :jpn-mod-defense-transfer-compliance/DefenseTransferCase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new defense-transfer case and initiates the compliance workflow."))
+
+  (action :jpn-mod-defense-transfer-compliance/evaluate-three-principles
+    (:target :jpn-mod-defense-transfer-compliance/ThreePrinciplesAssessment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs the Three Principles assessment against a defense-transfer case and records the determination."))
+
+  (action :jpn-mod-defense-transfer-compliance/advance-compliance-phase
+    (:target :jpn-mod-defense-transfer-compliance/CompliancePhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions a case to the next compliance phase in the StateGraph pipeline."))
+
+  (action :jpn-mod-defense-transfer-compliance/record-audit-entry
+    (:target :jpn-mod-defense-transfer-compliance/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable audit entry to the ledger for a compliance phase transition."))
+
+  (action :jpn-mod-defense-transfer-compliance/register-clearance-application
+    (:target :jpn-mod-defense-transfer-compliance/SecurityClearanceApplication)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new security-clearance application under the Act on Protection of Specially Designated Secrets."))
+
+  (action :jpn-mod-defense-transfer-compliance/sync-defense-transfer-registry
+    (:target :jpn-mod-defense-transfer-compliance/DefenseTransferRegistry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Synchronizes the registry with the latest case statuses from the governor."))
+
+)
