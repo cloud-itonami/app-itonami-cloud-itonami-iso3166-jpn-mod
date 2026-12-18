@@ -1,23 +1,16 @@
-export {
-  advanceCompliancePhase,
-  evaluateThreePrinciples,
-  recordAuditEntry,
-  registerClearanceApplication,
-  submitDefenseTransferCase,
-  syncDefenseTransferRegistry,
-} from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  AuditLedgerEntry,
-  CompliancePhase,
-  DefenseTransferCase,
-  DefenseTransferRegistry,
-  SecurityClearanceApplication,
-  ThreePrinciplesAssessment,
+  RepositoryAnchor,
+  Iso3166JpnModConceptNode,
+  Iso3166JpnModCrosswalkEdge,
+  Iso3166JpnModReceipt,
+  Iso3166JpnModSchemeEntry,
+  BunruiTaikeiScheme,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';
